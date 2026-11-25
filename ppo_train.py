@@ -45,6 +45,8 @@ def get_dataset_id(ac_name: str,
         return f'{ac_name}/dataset-{dataset_algo_num}-60-80-v1'
     elif(dataset_type == 4):
         return f"{ac_name}/dataset-{dataset_algo_num}-fixed-1M-v3"
+    elif(dataset_type == 5):
+        return f'{ac_name}/dataset-{dataset_algo_num}-combined-1Mnew-v0'
 
 def get_model(training_algo: int, batch_size: int,
         device):
@@ -130,19 +132,19 @@ def main(env_num=DEFAULT_ENV, dataset_algo_num=DEFAULT_DATASET_ALGO, dataset_typ
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='train.py',
+            prog='ppo_train.py',
             description='does offline training',
             )
-    parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which\
+    parser.add_argument('--env_num', type=int, default=DEFAULT_ENV, help='which\
             environment to train onfrom')
-    parser.add_argument('dataset_algo_num', type=int, default=DEFAULT_DATASET_ALGO, help='which\
+    parser.add_argument('--dataset_algo_num', type=int, default=DEFAULT_DATASET_ALGO, help='which\
             algorithm was used for collecting data')
-    parser.add_argument('dataset_type', type=int, default=DEFAULT_DTYPE,
+    parser.add_argument('--dataset_type', type=int, default=DEFAULT_DTYPE,
             help='which dataset to use for training')
-    parser.add_argument('training_algo', type=int,
+    parser.add_argument('--training_algo', type=int,
             default=DEFAULT_TRAINING_ALGO, help='which algo to use for training\
             offline model')
-    parser.add_argument("batch_size", type=int,
+    parser.add_argument("--batch_size", type=int,
                         default=DEFAULT_BATCH_SIZE, help='batch size')
     ARGS = parser.parse_args()
     main(**vars(ARGS))
