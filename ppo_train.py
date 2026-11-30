@@ -47,6 +47,8 @@ def get_dataset_id(ac_name: str,
         return f"{ac_name}/dataset-{dataset_algo_num}-fixed-1M-v3"
     elif(dataset_type == 5):
         return f'{ac_name}/dataset-{dataset_algo_num}-combined-1Mnew-v0'
+    elif(dataset_type == 6):
+        return f'{ac_name}/dataset-{dataset_algo_num}-combined-10Mnew-v0'
 
 def get_model(training_algo: int, batch_size: int,
         device):

@@ -110,7 +110,7 @@ def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO, mname=DEFAULT_NAME):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='robustness.py',
+            prog='testing_trained_models.py',
             description='checks robustness of trained drones to changes in\
                     starting position')
     parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which environment to train')
