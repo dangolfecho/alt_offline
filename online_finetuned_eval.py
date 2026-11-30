@@ -103,7 +103,7 @@ def main(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-        prog='eval.py',
+        prog='online_finetuned_eval.py',
         description='evaluates trained models')
     parser.add_argument('env_index', type=int,
         default=DEFAULT_ENV_INDEX,

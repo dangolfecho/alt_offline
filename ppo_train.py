@@ -43,6 +43,10 @@ def get_dataset_id(ac_name: str,
         return f'{ac_name}/dataset-{dataset_algo_num}-20-40-v2'
     elif(dataset_type == 3):
         return f'{ac_name}/dataset-{dataset_algo_num}-60-80-v1'
+    elif(dataset_type == 4):
+        return f"{ac_name}/dataset-{dataset_algo_num}-fixed-1M-v3"
+    elif(dataset_type == 5):
+        return f'{ac_name}/dataset-{dataset_algo_num}-combined-1Mnew-v0'
 
 def get_model(training_algo: int, batch_size: int,
         device, action_scaler=None, observation_scaler=None):
@@ -75,9 +79,10 @@ DEFAULT_ENV = 0
 DEFAULT_DATASET_ALGO = 0
 DEFAULT_DTYPE = 0
 DEFAULT_TRAINING_ALGO = 0
+DEFAULT_BATCH_SIZE = 512
 
 def main(env_num=DEFAULT_ENV, dataset_algo_num=DEFAULT_DATASET_ALGO, dataset_type=DEFAULT_DTYPE,
-        training_algo=DEFAULT_TRAINING_ALGO):
+        training_algo=DEFAULT_TRAINING_ALGO, batch_size=DEFAULT_BATCH_SIZE):
 
     rank = d3rlpy.distributed.init_process_group("gloo")
     print(f"Start running on rank={rank}")
@@ -93,13 +98,7 @@ def main(env_num=DEFAULT_ENV, dataset_algo_num=DEFAULT_DATASET_ALGO, dataset_typ
     d3rlpy.envs.seed_env(env, 0)
 
     batch_size=512
-    # actions live in env bounds (attitude [-pi, pi], thrust [0, 0.8]) but the
-    # policy outputs tanh in [-1, 1]; states are unnormalised -> add scalers
-    action_scaler = d3rlpy.preprocessing.MinMaxActionScaler(
-            minimum=env.action_space.low, maximum=env.action_space.high)
-    observation_scaler = d3rlpy.preprocessing.StandardObservationScaler()
-    ag, algo_str = get_model(training_algo, batch_size, device,
-            action_scaler, observation_scaler)
+    ag, algo_str = get_model(training_algo, batch_size, device)
 
     logger_adapter: d3rlpy.logging.LoggerAdapterFactory
     evaluators: dict[str, d3rlpy.metrics.EvaluatorProtocol]
@@ -126,28 +125,30 @@ def main(env_num=DEFAULT_ENV, dataset_algo_num=DEFAULT_DATASET_ALGO, dataset_typ
             #below lines
             #eval_env=env,
             #eval_target_return=1500,
-            experiment_name=f'PPO_{ac_name}_{dataset_id}_{algo_str}',
+            experiment_name=f'PPO_{ac_name}_{dataset_id}_{algo_str}_{batch_size}',
             show_progress=rank == 0,
     )
 
-    ag.save_model(f'models/PPO_{dataset_id}_{algo_str}.pt')
+    ag.save_model(f'models/PPO_{dataset_id}_{algo_str}_{batch_size}.pt')
 
     d3rlpy.distributed.destroy_process_group()
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='train.py',
+            prog='ppo_train.py',
             description='does offline training',
             )
-    parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which\
+    parser.add_argument('--env_num', type=int, default=DEFAULT_ENV, help='which\
             environment to train onfrom')
-    parser.add_argument('dataset_algo_num', type=int, default=DEFAULT_DATASET_ALGO, help='which\
+    parser.add_argument('--dataset_algo_num', type=int, default=DEFAULT_DATASET_ALGO, help='which\
             algorithm was used for collecting data')
-    parser.add_argument('dataset_type', type=int, default=DEFAULT_DTYPE,
+    parser.add_argument('--dataset_type', type=int, default=DEFAULT_DTYPE,
             help='which dataset to use for training')
-    parser.add_argument('training_algo', type=int,
+    parser.add_argument('--training_algo', type=int,
             default=DEFAULT_TRAINING_ALGO, help='which algo to use for training\
             offline model')
+    parser.add_argument("--batch_size", type=int,
+                        default=DEFAULT_BATCH_SIZE, help='batch size')
     ARGS = parser.parse_args()
     main(**vars(ARGS))
 
