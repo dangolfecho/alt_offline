@@ -41,6 +41,7 @@ DEFAULT_MAGNITUDE = 1
 DEFAULT_SAMPLE_MULT = 1
 DEFAULT_LOWER_BOUND = 0
 DEFAULT_UPPER_BOUND = 0
+DEFAULT_ADAPTIVE = 1
 
 torch.manual_seed(42)
 
@@ -65,14 +66,14 @@ env_config = {
 }
 
 
-def get_env(env_str, lower_bound, upper_bound):
+def get_env(env_str, lower_bound, upper_bound, adaptive_set):
     if(env_str in (envs[3], envs[4], envs[5])):
         env = gym.make(env_str)
         context_length = env_config.get('context_length', 4)
         env = FlattenWaypointEnv(env, context_length)
         return env
     else:
-        adaptive_train_flag = True
+        adaptive_train_flag = adaptive_set
         pos_orn_flag = 1
         flag = 0
         mode = 2
@@ -102,9 +103,10 @@ def get_env(env_str, lower_bound, upper_bound):
     
 def get_model(env, env_str, algorithm_str):
     pack_name, env_name = env_str.split('/')
-    model_path = f'online_models/{algorithm_str}.zip'
+    #model_path = f'../alt_drones/results/dense/{env_name}/{algorithm_str}.zip'
     #model_path = f'../alt_drones/backup/{algorithm_str}{env_name}.zip'
     #model_path = f'../alt_drones/ppo_only/backup/dense/06_basic_z_10/{env_name}/{algorithm_str}.zip'
+    model_path = f'../alt_drones/ppo_only/fresh/dense_default/{env_name}/{algorithm_str}.zip'
     if(algorithm_str == 'a2c'):
         return A2C.load(model_path, env)
     elif(algorithm_str == 'ddpg'):
@@ -144,8 +146,9 @@ def deserialize_sequence(space_dict: Dict) -> spaces.Sequence:
 def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO,
         multiplier=DEFAULT_SAMPLE_MULT, magnitude=DEFAULT_MAGNITUDE,
         lower_bound=DEFAULT_LOWER_BOUND,
-        upper_bound=DEFAULT_UPPER_BOUND):
-    env = get_env(envs[env_num], lower_bound, upper_bound)
+        upper_bound=DEFAULT_UPPER_BOUND,
+        adaptive_set=DEFAULT_ADAPTIVE,):
+    env = get_env(envs[env_num], lower_bound, upper_bound, adaptive_set)
     collector_env = DataCollector(env)
 
     obs, _ = collector_env.reset()
@@ -165,7 +168,10 @@ def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO,
         if terminated or truncated:
             obs, _ = collector_env.reset()
     _, actual_env_name = (envs[env_num]).split('/')
-    dataset_id = f'{actual_env_name}/dataset-{algo_num}-{lower_bound}-{upper_bound}-_{magnitude}M-v{multiplier}'
+    if(adaptive_set):
+        dataset_id = f'{actual_env_name}/dataset-{algo_num}-{lower_bound}-{upper_bound}-_{magnitude}Mnew-v{multiplier}'
+    else:
+        dataset_id = f'{actual_env_name}/dataset-{algo_num}-fixednew-{magnitude}M-v{multiplier}'
     dataset = collector_env.create_dataset(dataset_id=dataset_id,
             eval_env=env,
             algorithm_name=algorithm_map[algo_num],
@@ -177,21 +183,23 @@ def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO,
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='collect.py',
+            prog='ppo_collect.py',
             description='does dataset creation',
             )
-    parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which\
+    parser.add_argument('--env_num', type=int, default=DEFAULT_ENV, help='which\
             environment to collect data from')
-    parser.add_argument('algo_num', type=int, default=DEFAULT_ALGO, help='which\
+    parser.add_argument('--algo_num', type=int, default=DEFAULT_ALGO, help='which\
             algorithm to use for collecting data')
-    parser.add_argument('multiplier', type=int, default=DEFAULT_SAMPLE_MULT,
+    parser.add_argument('--multiplier', type=int, default=DEFAULT_SAMPLE_MULT,
             help='multiplier for number of samples')
-    parser.add_argument('magnitude', type=int, default=DEFAULT_MAGNITUDE,
+    parser.add_argument('--magnitude', type=int, default=DEFAULT_MAGNITUDE,
             help='how many millions of samples')
-    parser.add_argument('lower_bound', type=int, default=DEFAULT_LOWER_BOUND,
+    parser.add_argument('--lower_bound', type=int, default=DEFAULT_LOWER_BOUND,
             help='lower bound')
-    parser.add_argument('upper_bound', type=int, default=DEFAULT_UPPER_BOUND,
+    parser.add_argument('--upper_bound', type=int, default=DEFAULT_UPPER_BOUND,
             help='upper bound')
+    parser.add_argument('--adaptive_set', type=int, default=DEFAULT_ADAPTIVE,
+            help='to contain trajectories with varying starts or no')
     ARGS = parser.parse_args()
     main(**vars(ARGS))
 

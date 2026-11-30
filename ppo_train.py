@@ -51,11 +51,13 @@ def get_dataset_id(ac_name: str,
         return f'{ac_name}/dataset-{dataset_algo_num}-combined-10Mnew-v0'
 
 def get_model(training_algo: int, batch_size: int,
-        device):
+        device, action_scaler=None, observation_scaler=None):
+    kw = dict(batch_size=batch_size, action_scaler=action_scaler,
+            observation_scaler=observation_scaler)
     if(training_algo == 0):
-        return (d3rlpy.algos.CQLConfig(batch_size=batch_size).create(device=device), "CQL")
+        return (d3rlpy.algos.CQLConfig(**kw).create(device=device), "CQL")
     elif(training_algo == 1):
-        return (d3rlpy.algos.IQLConfig(batch_size=batch_size).create(device=device), "IQL")
+        return (d3rlpy.algos.IQLConfig(**kw).create(device=device), "IQL")
 
         
 @serialize_space.register(spaces.Sequence)
@@ -97,6 +99,7 @@ def main(env_num=DEFAULT_ENV, dataset_algo_num=DEFAULT_DATASET_ALGO, dataset_typ
     d3rlpy.seed(0)
     d3rlpy.envs.seed_env(env, 0)
 
+    batch_size=512
     ag, algo_str = get_model(training_algo, batch_size, device)
 
     logger_adapter: d3rlpy.logging.LoggerAdapterFactory
