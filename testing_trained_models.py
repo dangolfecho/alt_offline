@@ -36,7 +36,9 @@ envs = ["PyFlyt/QuadX-Hover-v4", "PyFlyt/QuadX-Pole-Balance-v4",
 
 algos = ['a2c', 'ddpg', 'sac', 'td3', 'ppo']
 def get_model_saved(algo_str, env_test, model_name, n_iters):
-    save_path = f'backup/plot_cache/{model_name}/model_{n_iters}.d3'
+    #save_path = f'backup/plot_cache/{model_name}/model_{n_iters}.d3'
+    save_path = f'../alt_drones/results/dense/QuadX-Hover-v4/{algo_str}.zip'
+    print(save_path)
     if(algo_str == 'a2c'):
         return A2C.load(save_path, env_test)
     elif(algo_str == 'ddpg'):
@@ -73,22 +75,57 @@ def save_data(algo_str, env_str, data, model_name):
 
 def test(algo_str, env_str, n_iters, model_name):
     pack_name, env_name= env_str.split('/')
+    '''
     env_test = make_vec_env(env_str, n_envs=24, vec_env_cls=SubprocVecEnv,
             env_kwargs={'render_mode': 'rgb_array'}, 
             vec_env_kwargs=dict(start_method='fork'),)
+    '''
+    adaptive_train_flag = adaptive_set
+    pos_orn_flag = 1
+    flag = 0
+    mode = 2
+    lower_bound *= (3.14/180)
+    upper_bound *= (3.14/180)
+    flight_dome_size = 150
+    reward_flag = 0
+    Z = 10.0
+    start_pos_dict = {"x": 0.0, "y": 0.0, "z": Z} 
+    start_orn_dict = {"r": 0.0, "p": 0.0, "y": 0.0} 
+    goal_state_dict = {"x": 0.0, "y": 0.0, "z": Z} 
+    sparse_reward = 0
+    return gym.make(env_str,
+            adaptive_train_flag=adaptive_train_flag,
+            pos_orn_flag=pos_orn_flag,
+            flag=flag,
+            mode=mode,
+            lower_bound=lower_bound,
+            upper_bound=upper_bound,
+            flight_dome_size=flight_dome_size,
+            sparse_reward=sparse_reward,
+            max_duration_seconds=10,
+            start_pos_dict=start_pos_dict,
+            start_orn_dict=start_orn_dict,
+            goal_state_dict=goal_state_dict,
+    )
+    
+def get_model(env, env_str, algorithm_str):
+    pack_name, env_name = env_str.split('/')
+    env_test = test(env_str, )
     '''
     env_test = gym.make(env_str, render_mode='rgb_array',
             start_pos=start_pos,
             start_orn=start_orn)
     '''
     if(str(type(env_test.observation_space)) == "<class 'gymnasium.spaces.dict.Dict'>"):
-        env_test = gym.make(env_str, render_mode='rgb_array')
+        env_test = gym.make(env_str, render_mode='rgb_array', Z=10,
+                adaptive_train_flag=False,)
         context_length = 4
         env_test = FlattenWaypointEnv(env_test, context_length)
     model = get_model_saved(algo_str, env_test, model_name, n_iters)
     #vec_env = model.get_env()
-    mean_ep_rewards, std_ep_rewards = evaluate_policy(model, env_test, n_eval_episodes=10, deterministic=True,
-            render=False,
+    mean_ep_rewards, std_ep_rewards = evaluate_policy(model, env_test,
+            n_eval_episodes=3, deterministic=True,
+            render=True,
             return_episode_rewards = False,)
     env_test.close()
     return (mean_ep_rewards, std_ep_rewards)
@@ -106,7 +143,8 @@ def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO, mname=DEFAULT_NAME):
                 i, mname)
         data.append([i, mean_ep_rewards, std_ep_rewards])
         print(i, mean_ep_rewards, std_ep_rewards)
-    save_data(algos[algo_num], envs[env_num], data, mname)
+        break
+    #save_data(algos[algo_num], envs[env_num], data, mname)
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(

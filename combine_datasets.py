@@ -27,23 +27,26 @@ def main(env_num=DEFAULT_ENV, algo_num=DEFAULT_ALGO):
             continue
         lower_bound = i
         upper_bound = i+20
-        dataset_name_format = f'{envs[env_num]}/dataset-{algo_num}-{lower_bound}-{upper_bound}-v{multiplier}'
+        #dataset_name_format = f'{envs[env_num]}/dataset-{algo_num}-{lower_bound}-{upper_bound}-v{multiplier}'
+        #dataset_name_format = f'{envs[env_num]}/dataset-{algo_num}-{lower_bound}-{upper_bound}-_10M-v{multiplier}'
+        #dataset_name_format = f'{envs[env_num]}/dataset-{algo_num}-{lower_bound}-{upper_bound}-_1Mnew-v{multiplier}'
+        dataset_name_format = f'{envs[env_num]}/dataset-{algo_num}-{lower_bound}-{upper_bound}-_10Mnew-v{multiplier}'
         datasets.append(minari.load_dataset(dataset_name_format))
         multiplier -= 1
     combine_dataset = minari.combine_datasets(datasets_to_combine=datasets, 
-            new_dataset_id=f'{envs[env_num]}/dataset-{algo_num}-combined-v0')
+            new_dataset_id=f'{envs[env_num]}/dataset-{algo_num}-combined-10Mnew-v0')
 #python ppo_collect.py 0 14 3 0 20
 #python ppo_collect.py 0 14 2 20 40
 #python ppo_collect.py 0 14 1 60 80
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='collect.py',
+            prog='combine_datasets.py',
             description='does dataset creation',
             )
-    parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which\
+    parser.add_argument('--env_num', type=int, default=DEFAULT_ENV, help='which\
             environment to collect data from')
-    parser.add_argument('algo_num', type=int, default=DEFAULT_ALGO, help='which\
+    parser.add_argument('--algo_num', type=int, default=DEFAULT_ALGO, help='which\
             algorithm to use for collecting data')
     ARGS = parser.parse_args()
     main(**vars(ARGS))

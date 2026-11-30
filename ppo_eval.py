@@ -31,6 +31,7 @@ dataset_map = {
     1: "dataset-14-20-40-v2",
     2: "dataset-14-60-80-v1",
     3: "dataset-14-combined-v0",
+    4: "dataset-14-combined-1Mnew-v0",
     }
 
 algo_map = {
@@ -60,7 +61,8 @@ def main(
     pack_name, ac_name = envs[env_index].split('/')
     #iter_num = DEFAULT_NUM
     #save_path = f'backup/plot_cache/{}/model_' 
-    save_path = f'models/{dataset_collect_map[dataset_collect_index]}_{ac_name}/{dataset_map[dataset_index]}_{algo_map[algo_index]}.pt'
+    #save_path = f'models/{dataset_collect_map[dataset_collect_index]}_{ac_name}/{dataset_map[dataset_index]}_{algo_map[algo_index]}.pt'
+    save_path = f'../../transfer/dataset-14-combined-1Mnew-v0_IQL_512.pt'
     adaptive_train_flag = True
     pos_orn_flag = 1
     flag = 0
@@ -100,24 +102,24 @@ def main(
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-        prog='eval.py',
+        prog='ppo_eval.py',
         description='evaluates trained models')
-    parser.add_argument('env_index', type=int,
+    parser.add_argument('--env_index', type=int,
         default=DEFAULT_ENV_INDEX,
         help='getting env details from envs array')
-    parser.add_argument('dataset_collect_index', type=int,
+    parser.add_argument('--dataset_collect_index', type=int,
         default=DEFAULT_DATASET_COLLECT_INDEX,
         help='getting dataset collect algo')
-    parser.add_argument('dataset_index', type=int,
+    parser.add_argument('--dataset_index', type=int,
         default=DEFAULT_DATASET_INDEX,
         help='getting model name from dataset name')
-    parser.add_argument('algo_index', type=int,
+    parser.add_argument('--algo_index', type=int,
         default=DEFAULT_ALGO_INDEX,
         help='getting model name from training algo name')
-    parser.add_argument('lower_bound', type=int,
+    parser.add_argument('--lower_bound', type=int,
         default=DEFAULT_LOWER_BOUND,
         help='lower bound')
-    parser.add_argument('upper_bound', type=int,
+    parser.add_argument('--upper_bound', type=int,
         default=DEFAULT_UPPER_BOUND,
         help='upper bound')
     ARGS = parser.parse_args()
