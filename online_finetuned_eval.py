@@ -15,6 +15,8 @@ DEFAULT_ALGO_INDEX = 0
 DEFAULT_LOWER_BOUND = 0
 DEFAULT_UPPER_BOUND = 0
 DEFAULT_MODEL_CHOOSE = 1
+DEFAULT_SAVE = 1
+DEFAULT_VIZ = 0
 
 envs = ["PyFlyt/QuadX-Hover-v4", "PyFlyt/QuadX-Pole-Balance-v4",
         "PyFlyt/QuadX-Ball-In-Cup-v4", "PyFlyt/QuadX-Pole-Waypoints-v4",
@@ -60,6 +62,8 @@ def main(
         lower_bound=DEFAULT_LOWER_BOUND,
         upper_bound=DEFAULT_UPPER_BOUND,
         model_choose=DEFAULT_MODEL_CHOOSE,
+        save_results=DEFAULT_SAVE,
+        viz=DEFAULT_VIZ,
         ):
     pack_name, ac_name = envs[env_index].split('/')
     #iter_num = DEFAULT_NUM
@@ -84,32 +88,50 @@ def main(
     start_orn_dict = {"r": 0.0, "p": 0.0, "y": 0.0} 
     goal_state_dict = {"x": 0.0, "y": 0.0, "z": Z} 
     sparse_reward = 0
-    env = gym.make(envs[0],
-            adaptive_train_flag=adaptive_train_flag,
-            pos_orn_flag=pos_orn_flag,
-            flag=flag,
-            mode=mode,
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            flight_dome_size=flight_dome_size,
-            sparse_reward=sparse_reward,
-            max_duration_seconds=10,
-            start_pos_dict=start_pos_dict,
-            start_orn_dict=start_orn_dict,
-            goal_state_dict=goal_state_dict,
-            )
+    if(viz):
+        env = gym.make(envs[0],
+                adaptive_train_flag=adaptive_train_flag,
+                pos_orn_flag=pos_orn_flag,
+                flag=flag,
+                mode=mode,
+                lower_bound=lower_bound,
+                upper_bound=upper_bound,
+                flight_dome_size=flight_dome_size,
+                sparse_reward=sparse_reward,
+                max_duration_seconds=10,
+                start_pos_dict=start_pos_dict,
+                start_orn_dict=start_orn_dict,
+                goal_state_dict=goal_state_dict,
+                )
+    else:
+        env = gym.make(envs[0],
+                adaptive_train_flag=adaptive_train_flag,
+                pos_orn_flag=pos_orn_flag,
+                flag=flag,
+                mode=mode,
+                lower_bound=lower_bound,
+                upper_bound=upper_bound,
+                flight_dome_size=flight_dome_size,
+                sparse_reward=sparse_reward,
+                max_duration_seconds=10,
+                start_pos_dict=start_pos_dict,
+                start_orn_dict=start_orn_dict,
+                goal_state_dict=goal_state_dict,
+                render_mode='human',
+                )
     print(save_path)
     batch_size=512
     model = get_model(algo_index, env, batch_size, save_path)
-    N_TRIALS = 1000
+    N_TRIALS = 5
     mean_episode_return = evaluate_qlearning_with_environment(model, env,
             n_trials=N_TRIALS, return_rewards_list=True)
     df = pd.DataFrame(mean_episode_return)
     fname = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.csv'
     fname_txt = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.txt'
-    df.to_csv(fname, header=['Reward'], index_label='Iter_Num')
-    with open(fname_txt, 'w') as fp:
-        fp.write(str(df.mean()))
+    if(save_results):
+        df.to_csv(fname, header=['Reward'], index_label='Iter_Num')
+        with open(fname_txt, 'w') as fp:
+            fp.write(str(df.mean()))
     env.close()
 
 if __name__ == '__main__':
@@ -137,6 +159,12 @@ if __name__ == '__main__':
     parser.add_argument('--model_choose', type=int,
             default=DEFAULT_MODEL_CHOOSE,
             help='which model')
+    parser.add_argument('--save_results', type=int,
+            default=DEFAULT_SAVE,
+            help='to save or not 1 means save')
+    parser.add_argument('--viz', type=int,
+            default=DEFAULT_VIZ,
+            help='1 to viz, 0 to not viz')
     ARGS = parser.parse_args()
     main(**vars(ARGS))
 
