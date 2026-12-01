@@ -102,6 +102,7 @@ def main(
                 start_pos_dict=start_pos_dict,
                 start_orn_dict=start_orn_dict,
                 goal_state_dict=goal_state_dict,
+                render_mode='human',
                 )
     else:
         env = gym.make(envs[0],
@@ -117,7 +118,6 @@ def main(
                 start_pos_dict=start_pos_dict,
                 start_orn_dict=start_orn_dict,
                 goal_state_dict=goal_state_dict,
-                render_mode='human',
                 )
     print(save_path)
     batch_size=512
