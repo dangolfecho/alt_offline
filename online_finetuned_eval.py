@@ -17,6 +17,7 @@ DEFAULT_UPPER_BOUND = 0
 DEFAULT_MODEL_CHOOSE = 1
 DEFAULT_SAVE = 1
 DEFAULT_VIZ = 0
+DEFAULT_TZ = 50.0
 
 envs = ["PyFlyt/QuadX-Hover-v4", "PyFlyt/QuadX-Pole-Balance-v4",
         "PyFlyt/QuadX-Ball-In-Cup-v4", "PyFlyt/QuadX-Pole-Waypoints-v4",
@@ -64,6 +65,7 @@ def main(
         model_choose=DEFAULT_MODEL_CHOOSE,
         save_results=DEFAULT_SAVE,
         viz=DEFAULT_VIZ,
+        test_z=DEFAULT_TZ,
         ):
     pack_name, ac_name = envs[env_index].split('/')
     #iter_num = DEFAULT_NUM
@@ -83,12 +85,13 @@ def main(
     upper_bound *= (3.14/180)
     flight_dome_size = 150
     reward_flag = 0
-    Z = 10.0
+    Z = float(test_z)
     start_pos_dict = {"x": 0.0, "y": 0.0, "z": Z} 
     start_orn_dict = {"r": 0.0, "p": 0.0, "y": 0.0} 
     goal_state_dict = {"x": 0.0, "y": 0.0, "z": Z} 
     sparse_reward = 0
     if(viz):
+        N_TRIALS = 5
         env = gym.make(envs[0],
                 adaptive_train_flag=adaptive_train_flag,
                 pos_orn_flag=pos_orn_flag,
@@ -105,6 +108,7 @@ def main(
                 render_mode='human',
                 )
     else:
+        N_TRIALS = 1000
         env = gym.make(envs[0],
                 adaptive_train_flag=adaptive_train_flag,
                 pos_orn_flag=pos_orn_flag,
@@ -122,12 +126,13 @@ def main(
     print(save_path)
     batch_size=512
     model = get_model(algo_index, env, batch_size, save_path)
-    N_TRIALS = 5
     mean_episode_return = evaluate_qlearning_with_environment(model, env,
             n_trials=N_TRIALS, return_rewards_list=True)
     df = pd.DataFrame(mean_episode_return)
-    fname = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.csv'
-    fname_txt = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.txt'
+    fname =
+    f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.csv'
+    fname_txt =
+    f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.txt'
     if(save_results):
         df.to_csv(fname, header=['Reward'], index_label='Iter_Num')
         with open(fname_txt, 'w') as fp:
@@ -165,6 +170,9 @@ if __name__ == '__main__':
     parser.add_argument('--viz', type=int,
             default=DEFAULT_VIZ,
             help='1 to viz, 0 to not viz')
+    parser.add_argument('--test_z', type=int,
+            default=DEFAULT_TZ,
+            help='Z setting')
     ARGS = parser.parse_args()
     main(**vars(ARGS))
 
