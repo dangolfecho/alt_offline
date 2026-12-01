@@ -69,9 +69,8 @@ def main(
     print(ac_name)
     print(dataset_map[dataset_index])
     print(algo_map[algo_index])
-    save_path = f'models/{dataset_collect_map[dataset_collect_index]}_{ac_name}/{dataset_map[dataset_index]}_{algo_map[algo_index]}.pt'
+    save_path = f'models/{dataset_collect_map[dataset_collect_index]}_{ac_name}/{dataset_map[dataset_index]}_{algo_map[algo_index]}_512.pt'
     print(save_path)
-    break
     adaptive_train_flag = True
     pos_orn_flag = 1
     flag = 0
@@ -106,8 +105,12 @@ def main(
     mean_episode_return = evaluate_qlearning_with_environment(model, env,
             n_trials=N_TRIALS, return_rewards_list=True)
     df = pd.DataFrame(mean_episode_return)
-    df.to_csv(f'rewards/IQL_dataset-14-combined-v0_test_on_{lower_bound}_{upper_bound}_{model_choose}M.csv',
-    header=['Reward'], index_label='Iter_Num')
+    fname = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.csv'
+    fname_txt = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}.txt'
+    df.to_csv(fname, header=['Reward'], index_label='Iter_Num')
+    with open(fname_txt, 'w') as fp:
+        fp.write(str(df.mean()))
+    env.close()
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
