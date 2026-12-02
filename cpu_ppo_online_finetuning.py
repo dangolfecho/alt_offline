@@ -37,6 +37,8 @@ def get_dataset_id(
         return f'{ac_name}/dataset-{dataset_algo_num}-20-40-v2'
     elif(dataset_type == 3):
         return f'{ac_name}/dataset-{dataset_algo_num}-60-80-v1'
+    elif(dataset_type == 4):
+        return f'{ac_name}/dataset-{dataset_algo_num}-combined-1Mnew-v0'
 
 def get_model(
     training_algo: int,
@@ -109,7 +111,8 @@ def main(env_num=DEFAULT_ENV,
 
     batch_size = 512
 
-    save_path = f'models/{dataset_collect_map[dataset_algo_num]}_{dataset_id}/{algos[training_algo]}/model_2000000.d3'
+    save_path = f'models/{dataset_collect_map[dataset_algo_num]}_{dataset_id}_{algos[training_algo]}_512.pt'
+    print(save_path)
 
     ag, algo_str = get_model(training_algo, batch_size, env, save_path, device)
 
@@ -134,20 +137,20 @@ def main(env_num=DEFAULT_ENV,
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(
-            prog='train.py',
+            prog='cpu_ppo_online_finetuning.py',
             description='does offline training',
             )
-    parser.add_argument('env_num', type=int, default=DEFAULT_ENV, help='which\
+    parser.add_argument('--env_num', type=int, default=DEFAULT_ENV, help='which\
             environment to train onfrom')
-    parser.add_argument('dataset_algo_num', type=int,
+    parser.add_argument('--dataset_algo_num', type=int,
     default=DEFAULT_DATASET_ALGO, help='which\
             algorithm which was used for collecting data')
-    parser.add_argument('dataset_type', type=int, default=DEFAULT_DTYPE,
+    parser.add_argument('--dataset_type', type=int, default=DEFAULT_DTYPE,
     help='which dataset was used for training')
-    parser.add_argument('training_algo', type=int,
+    parser.add_argument('--training_algo', type=int,
     default=DEFAULT_TRAINING_ALGO, help='which algo to use for online\
     finetuning')
-    parser.add_argument('multiplier', type=int,
+    parser.add_argument('--multiplier', type=int,
             default=DEFAULT_MULTIPLIER,
             help='multiplier of 1 million')
     ARGS = parser.parse_args()
