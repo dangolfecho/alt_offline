@@ -129,10 +129,8 @@ def main(
     mean_episode_return = evaluate_qlearning_with_environment(model, env,
             n_trials=N_TRIALS, return_rewards_list=True)
     df = pd.DataFrame(mean_episode_return)
-    fname =
-    f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.csv'
-    fname_txt =
-    f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.txt'
+    fname = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.csv'
+    fname_txt = f'rewards/IQL_{dataset_map[dataset_index]}test_on_{lower_bound}_{upper_bound}_Z{Z}.txt'
     if(save_results):
         df.to_csv(fname, header=['Reward'], index_label='Iter_Num')
         with open(fname_txt, 'w') as fp:
