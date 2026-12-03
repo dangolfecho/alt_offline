@@ -46,14 +46,14 @@ def get_model(
     env,
     save_path,
     device):
-    '''
     if(training_algo == 0):
-        ag = d3rlpy.algos.CQLConfig(batch_size=batch_size).create(device=device)
+        ag = d3rlpy.algos.CQLConfig(batch_size=batch_size).create()
+        ag.build_with_env(env)
+        ag.load_model(save_path)
     elif(training_algo == 1):
-        ag = d3rlpy.algos.CQLConfig(batch_size=batch_size).create(device=device)
-    '''
-    ag = d3rlpy.load_learnable(save_path)
-    print(save_path)
+        ag = d3rlpy.algos.IQLConfig(batch_size=batch_size).create()
+        ag.build_with_env(env)
+        ag.load_model(save_path)
     return (ag, algos[training_algo])
 
 def get_env(env_str, lower_bound, upper_bound):
@@ -114,13 +114,13 @@ def main(env_num=DEFAULT_ENV,
     save_path = f'models/{dataset_collect_map[dataset_algo_num]}_{dataset_id}_{algos[training_algo]}_512.pt'
     print(save_path)
 
+    env = get_env(envs[env_num], 0, 80)
     ag, algo_str = get_model(training_algo, batch_size, env, save_path, device)
 
 
     evaluators = {'environment': d3rlpy.metrics.EnvironmentEvaluator(env)}
     logger_adapter = d3rlpy.logging.FileAdapterFactory()
 
-    env = get_env(envs[env_num], 0, 80)
 
     #cql.fit(dataset,
     ag.fit_online(env=env,
